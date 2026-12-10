@@ -84,6 +84,7 @@ lavalink:
       #ciphers: ["aead_aes256_gcm_rtpsize", "aead_xchacha20_poly1305_rtpsize"]
       #daveLogging: true # Enables logging of the underlying libdave library. Has a negligible effect on performance in real world usage, but it's recommended to leave it on for eventual debugging purposes.
       #gatewayConnectTimeoutMs: 10000 # The timeout for connecting to the Discord voice gateway.
+      #verifyWSSHostname: true # Whether to verify the hostname of the Discord voice gateway's TLS certificate. Only disable this if you know what you are doing.
 
 metrics:
   prometheus:

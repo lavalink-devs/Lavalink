@@ -5,6 +5,7 @@ class KoeConfig {
     var ciphers: List<String> = listOf()
     var daveLogging: Boolean = true
     var gatewayConnectTimeoutMs: Long = 10_000
+    var verifyWSSHostname: Boolean = true
 }
 
 enum class CipherPreferencePolicyType {

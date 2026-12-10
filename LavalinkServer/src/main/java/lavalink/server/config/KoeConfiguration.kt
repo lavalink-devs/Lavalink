@@ -45,6 +45,7 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
         setCipherPreferencePolicy(createCipherPreferencePolicy(koe))
         setEnableDAVELogSink(koe.daveLogging)
         setGatewayConnectTimeout(koe.gatewayConnectTimeoutMs)
+        setVerifyWSSHostname(koe.verifyWSSHostname)
 
         val systemType: SystemType? = try {
             SystemType(DefaultArchitectureTypes.detect(), DefaultOperatingSystemTypes.detect())
