@@ -47,6 +47,10 @@ class ServerConfig {
     var youtubeConfig: YoutubeConfig? = null
     var httpConfig: HttpConfig? = null
     var filters: Map<String, Boolean> = mapOf()
+        // keys set through environment variables arrive as e.g. `channel.mix`, turn them back into `channelMix`
+        set(value) {
+            field = value.mapKeys { (key) -> key.split('.').mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar { it.uppercase() } }.joinToString("") }
+        }
     var timeouts: TimeoutsConfig? = null
     var koe: KoeConfig = KoeConfig()
 }
