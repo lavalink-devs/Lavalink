@@ -129,18 +129,23 @@ tasks {
         useJUnitPlatform()
     }
 
-    val nativesJar = create<Jar>("lavaplayerNativesJar") {
-        // Only add musl natives
-        from(configurations.runtimeClasspath.get().find { it.name.contains("lavaplayer-natives") }?.let { file ->
-            zipTree(file).matching {
-                include {
-                    it.path.contains("musl")
-                }
-            }
-        })
+    // Jars that bundle natives for every platform next to their classes.
+    // For the musl build they are repacked into one jar with only the musl natives.
+    val muslRepackedJars = listOf("lavaplayer-natives", "lavadsp", "native-loader")
+    fun isMuslRepackedJar(name: String) = muslRepackedJars.any { name.matches(Regex("${Regex.escape(it)}-\\d.*\\.jar")) }
 
-        archiveBaseName = "lavaplayer-natives"
+    val nativesJar = create<Jar>("muslNativesJar") {
+        configurations.runtimeClasspath.get().filter { isMuslRepackedJar(it.name) }.forEach { file ->
+            from(zipTree(file).matching {
+                exclude { it.path.startsWith("natives/") && !it.path.startsWith("natives/linux-musl-") }
+                exclude("META-INF/MANIFEST.MF")
+            })
+        }
+
+        archiveBaseName = "musl-natives"
         archiveClassifier = "musl"
+        // Only bundled into Lavalink-musl.jar, keep it out of build/libs
+        destinationDirectory = layout.buildDirectory.dir("tmp/muslNatives")
     }
 
 
@@ -149,10 +154,11 @@ tasks {
 
         if (findProperty("targetPlatform") == "musl") {
             archiveFileName = "Lavalink-musl.jar"
-            // Exclude base dependency jar
+            // Exclude non-musl natives (repacked jars are re-added via the custom jar below)
             exclude {
-                (it.name.startsWith("lavaplayer-natives-") && !it.name.endsWith("-musl.jar")) ||
-                    (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))
+                isMuslRepackedJar(it.name) ||
+                    (it.name.startsWith("udpqueue-native-") && !it.name.contains("-musl-")) ||
+                    (it.name.startsWith("natives-") && !it.name.contains("-musl-")) // libdave
             }
 
             // Add custom jar
