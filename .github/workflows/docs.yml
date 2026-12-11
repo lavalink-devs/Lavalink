@@ -36,9 +36,6 @@ jobs:
       #      - run: mkdocs build --verbose --strict
       - run: mkdocs build --verbose
         working-directory: docs
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: 'site'
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

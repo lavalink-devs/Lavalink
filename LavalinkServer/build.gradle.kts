@@ -19,7 +19,6 @@ apply(plugin = "com.adarshr.test-logger")
 apply(plugin = "kotlin")
 apply(plugin = "kotlin-spring")
 
-val archivesBaseName = "Lavalink"
 group = "dev.arbjerg.lavalink"
 description = "Play audio to discord voice channels"
 
@@ -152,7 +151,8 @@ tasks {
             archiveFileName = "Lavalink-musl.jar"
             // Exclude base dependency jar
             exclude {
-                it.name.contains("lavaplayer-natives-fork") || (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))
+                (it.name.startsWith("lavaplayer-natives-") && !it.name.endsWith("-musl.jar")) ||
+                    (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))
             }
 
             // Add custom jar
