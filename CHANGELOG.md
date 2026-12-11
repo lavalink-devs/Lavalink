@@ -3,7 +3,25 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
-# v4.2.2
+## v4.3.0
+> [!IMPORTANT]
+> The Alpine and Distroless docker images now use Java `25`. The Ubuntu image stays on Java `17`.
+> On Java `22+` libdave is loaded via the FFM API instead of JNI.
+
+* Updated koe to version [`3.2.0`](https://github.com/KyokoBot/koe/releases/tag/3.2.0), which keeps the path of voice server endpoints, in https://github.com/lavalink-devs/Lavalink/commit/d6704d20f8b0231869e02f140ae03118c725aab3
+* Updated libdave to version [`0.2.0`](https://github.com/KyokoBot/libdave-jvm/releases/tag/0.2.0) and added new `lavalink.server.koe` [config options](docs/configuration/config/file.md) in https://github.com/lavalink-devs/Lavalink/pull/1235
+* Updated Lavaplayer to [`2.2.7`](https://github.com/lavalink-devs/lavaplayer/releases/tag/2.2.7) in https://github.com/lavalink-devs/Lavalink/commit/61ced3cfcb0fd2def23c579d5351e363b064a08d
+* Added Prometheus metrics for load results and track plays in https://github.com/lavalink-devs/Lavalink/pull/1188
+* Added connection timeout handling for voice server connections in https://github.com/lavalink-devs/Lavalink/pull/1224
+* Added libdave natives for Windows ARM64 in https://github.com/lavalink-devs/Lavalink/commit/540ad559145ce9005e4f8ed4f5b43e702c85778b
+* Fixed `/v4/loadtracks` returning HTTP `500` instead of an `error` load result when a loaded track or playlist cannot be encoded in https://github.com/lavalink-devs/Lavalink/pull/1236
+* Fixed the plugins directory not being writable when using a named docker volume in https://github.com/lavalink-devs/Lavalink/pull/1230
+* Fixed Lavalink failing to start when the plugin repository is unreachable in https://github.com/lavalink-devs/Lavalink/commit/e1e9e91acca0dbb5708f1ec7efa302ed882abbe7
+* Fixed not being able to disable camelCase filters through environment variables in https://github.com/lavalink-devs/Lavalink/commit/268848be9bf2827cfc3a6db31b5c01e3bbfc6c00
+* Fixed race conditions when resuming sessions and rejected session resume timeouts of `0` or less in https://github.com/lavalink-devs/Lavalink/commit/540ad559145ce9005e4f8ed4f5b43e702c85778b
+* Fixed the musl jar including the non-musl Lavaplayer natives in https://github.com/lavalink-devs/Lavalink/commit/540ad559145ce9005e4f8ed4f5b43e702c85778b
+
+## v4.2.2
 * Updated koe to version [`3.0.0-pre6`](https://github.com/KyokoBot/koe/releases/tag/3.0.0-pre6)
 * Updated libdave to version [`0.1.3`](https://github.com/KyokoBot/libdave-jvm/releases/tag/0.1.3)
 
