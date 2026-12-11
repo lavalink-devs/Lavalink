@@ -62,6 +62,9 @@ extra:
       link: https://github.com/lavalink-devs
     - icon: fontawesome/brands/discord
       link: https://discord.gg/BTHvsc7WsT
+    - icon: simple/opencollective
+      link: https://opencollective.com/lavalink
+      name: Support Lavalink on Open Collective
 
 theme:
   name: material

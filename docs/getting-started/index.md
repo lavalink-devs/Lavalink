@@ -42,6 +42,6 @@ You can find the instructions [here](docker.md).
 
 ## Getting stuck?
 
-Check out the [Troubleshooting section](../troubleshooting.md) and the [FAQ](faq.md) for common issues and questions.
+Check out the [Troubleshooting section](troubleshooting.md) and the [FAQ](faq.md) for common issues and questions.
 
 If you are still stuck, you can join the [Lavalink support Discord]({{ discord_help }}) or open a [GitHub discussion](https://github.com/lavalink-devs/Lavalink/discussions/new?category=q-a) for help or questions.

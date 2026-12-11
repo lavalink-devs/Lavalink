@@ -31,6 +31,7 @@ import dev.arbjerg.lavalink.protocol.v4.LoadResult
 import dev.arbjerg.lavalink.protocol.v4.Track
 import dev.arbjerg.lavalink.protocol.v4.Tracks
 import jakarta.servlet.http.HttpServletRequest
+import lavalink.server.metrics.SearchMetrics
 import lavalink.server.util.*
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -41,7 +42,8 @@ import org.springframework.web.server.ResponseStatusException
 @RestController
 class AudioLoaderRestHandler(
     private val audioPlayerManager: AudioPlayerManager,
-    private val pluginInfoModifiers: List<AudioPluginInfoModifier>
+    private val pluginInfoModifiers: List<AudioPluginInfoModifier>,
+    private val searchMetrics: SearchMetrics? = null  // Optional - only present if prometheus enabled
 ) {
 
     companion object {
@@ -59,37 +61,49 @@ class AudioLoaderRestHandler(
             loadAudioItem(audioPlayerManager, identifier)
         } catch (ex: FriendlyException) {
             log.error("Failed to load track for identifier $identifier", ex)
+            searchMetrics?.recordLoadResult("", "error")
             return ResponseEntity.ok(LoadResult.loadFailed(ex))
         }
 
-        val result = when (item) {
-            null -> LoadResult.NoMatches()
+        val (result, resultType) = try {
+            when (item) {
+                null -> LoadResult.NoMatches() to "empty"
 
-            is AudioTrack -> {
-                log.info("Loaded track ${item.info.title}")
-                LoadResult.trackLoaded(item.toTrack(audioPlayerManager, pluginInfoModifiers))
-            }
-
-            is AudioPlaylist -> {
-                log.info("Loaded playlist ${item.name}")
-
-                val tracks = item.tracks.map { it.toTrack(audioPlayerManager, pluginInfoModifiers) }
-                if (item.isSearchResult) {
-                    LoadResult.searchResult(tracks)
-                } else {
-                    LoadResult.playlistLoaded(item.toPlaylistInfo(), item.toPluginInfo(pluginInfoModifiers), tracks)
+                is AudioTrack -> {
+                    log.info("Loaded track ${item.info.title}")
+                    LoadResult.trackLoaded(item.toTrack(audioPlayerManager, pluginInfoModifiers)) to "track"
                 }
-            }
 
-            else -> {
-                log.error("Unknown item type: ${item.javaClass}")
-                throw ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
+                is AudioPlaylist -> {
+                    log.info("Loaded playlist ${item.name}")
+
+                    val tracks = item.tracks.map { it.toTrack(audioPlayerManager, pluginInfoModifiers) }
+                    if (item.isSearchResult) {
+                        LoadResult.searchResult(tracks) to "search"
+                    } else {
+                        LoadResult.playlistLoaded(item.toPlaylistInfo(), item.toPluginInfo(pluginInfoModifiers), tracks) to "playlist"
+                    }
+                }
+
+                else -> throw IllegalStateException(
                     "Identifier returned unknown audio item type: ${item.javaClass.canonicalName}"
                 )
             }
+        } catch (ex: Exception) {
+            log.error("Failed to process loaded item for identifier $identifier", ex)
+            searchMetrics?.recordLoadResult(extractSourceType(item), "error")
+            return ResponseEntity.ok(
+                LoadResult.loadFailed(
+                    ex as? FriendlyException ?: FriendlyException(
+                        ex.message,
+                        FriendlyException.Severity.FAULT,
+                        ex
+                    )
+                )
+            )
         }
 
+        searchMetrics?.recordLoadResult(extractSourceType(item), resultType)
         return ResponseEntity.ok(result)
     }
 
@@ -116,4 +130,10 @@ class AudioLoaderRestHandler(
             decodeTrack(audioPlayerManager, it).toTrack(it, pluginInfoModifiers)
         }))
     }
+
+    private fun extractSourceType(item: Any?): String = when (item) {
+        is AudioTrack -> item.sourceManager?.sourceName
+        is AudioPlaylist -> item.tracks.firstOrNull()?.sourceManager?.sourceName
+        else -> null
+    }.takeUnless { it.isNullOrBlank() } ?: ""
 }

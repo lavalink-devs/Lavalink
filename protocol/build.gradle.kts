@@ -11,7 +11,6 @@ plugins {
     alias(libs.plugins.maven.publish.base)
 }
 
-val archivesBaseName = "protocol"
 group = "dev.arbjerg.lavalink"
 
 kotlin {
@@ -48,7 +47,7 @@ kotlin {
 
     iosArm64()
     iosSimulatorArm64()
-    iosSimulatorArm64()
+    iosX64()
 
     watchosArm64()
     watchosSimulatorArm64()

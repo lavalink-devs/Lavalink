@@ -15,10 +15,10 @@ If Lavalink won't start, check the following:
 - Make sure you have configured Lavalink correctly. Check out the [configuration](../configuration/index.md) page for more information.
 
 - If you're using Docker, make sure you have configured Docker correctly.
-  Check out the [Docker](../configuration/docker.md) page for more information.
+  Check out the [Docker](docker.md) page for more information.
 
 - If you're using Systemd, make sure you have configured Systemd correctly.
-  Check out the [Systemd](../configuration/systemd.md) page for more information.
+  Check out the [Systemd](systemd.md) page for more information.
 
 - If you are using a firewall, make sure you have opened the port you configured Lavalink to use.
 
@@ -57,4 +57,4 @@ logging:
 
 ## Lavalink won't connect to Discord / Play Audio
 
-If Lavalink doesn't connect to Discord, make sure you forward the `sessionId`, `token` and `endpoint` to Lavalink via the [player update endpoint](../api/rest.md#update-player).
+If Lavalink doesn't connect to Discord, make sure you forward the `sessionId`, `channelId`, `token` and `endpoint` to Lavalink via the [player update endpoint](../api/rest.md#update-player).

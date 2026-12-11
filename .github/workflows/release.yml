@@ -24,15 +24,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download Lavalink.jar
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Lavalink.jar
 
       - name: Download Lavalink-musl.jar
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Lavalink-musl.jar
 

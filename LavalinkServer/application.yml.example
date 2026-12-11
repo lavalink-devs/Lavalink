@@ -57,7 +57,7 @@ lavalink:
       #strategy: "RotateOnBan" # RotateOnBan | LoadBalance | NanoSwitch | RotatingNanoSwitch
       #searchTriggersFail: true # Whether a search 429 should trigger marking the ip as failing
       #retryLimit: -1 # -1 = use default lavaplayer value | 0 = infinity | >0 = retry will happen this numbers times
-    #youtubeConfig: # Required for avoiding all age restrictions by YouTube, some restricted videos still can be played without.
+    #youtubeConfig: # Only used by the deprecated built-in YouTube source (sources.youtube). Required for avoiding all age restrictions by YouTube, some restricted videos still can be played without.
       #email: "" # Email of Google account
       #password: "" # Password of Google account
     #httpConfig: # Useful for blocking bad-actors from ip-grabbing your music node and attacking it, this way only the http proxy will be attacked
@@ -69,6 +69,22 @@ lavalink:
       connectTimeoutMs: 3000
       connectionRequestTimeoutMs: 3000
       socketTimeoutMs: 3000
+    #koe: # (Advanced) Tunables for Koe. Do not change these unless you know what you're doing.
+      # Selects the policy for negotiating the encryption mode between Lavalink and Discord voice servers.
+      # This may either decrease or increase the CPU usage of your node, depending on your hardware and JVM configuration.
+      #
+      # ChaCha20 mode works with zero allocations, but is roughly 4x to 10x slower than AES mode if hardware acceleration is available.
+      # If AES hardware acceleration is not available, ChaCha20 mode is roughly 2.5x faster than AES mode.
+      #
+      # heuristic: The default policy, which will prefer AES modes over ChaCha20/Salsa20 if AES/NI or similar hardware acceleration is available on your hardware and JVM configuration. This is the best option for most users.
+      # serverOrder: Selects the first mode preferred by the Discord voice server, which may not be optimal.
+      # preferring: Uses the modes explicitly specified in 'ciphers' option in order from highest to lowest preference.
+      # benchmark: Benchmarks all available modes at startup and selects the fastest one. Experimental and may produce suboptimal preference order in some cases.
+      #cipherPreferencePolicy: "heuristic"
+      #ciphers: ["aead_aes256_gcm_rtpsize", "aead_xchacha20_poly1305_rtpsize"]
+      #daveLogging: true # Enables logging of the underlying libdave library. Has a negligible effect on performance in real world usage, but it's recommended to leave it on for eventual debugging purposes.
+      #gatewayConnectTimeoutMs: 10000 # The timeout for connecting to the Discord voice gateway.
+      #verifyWSSHostname: true # Whether to verify the hostname of the Discord voice gateway's TLS certificate. Only disable this if you know what you are doing.
 
 metrics:
   prometheus:

@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.maven.publish.base)
 }
 
-val archivesBaseName = "plugin-api"
 group = "dev.arbjerg.lavalink"
 
 dependencies {

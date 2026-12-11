@@ -6,7 +6,7 @@ description: Make your own plugin for Lavalink.
 
 !!! info
 
-    If your plugin is developed in Kotlin make sure you are using **Kotlin v1.8.22**
+    If your plugin is developed in Kotlin make sure you are using **Kotlin v2.1.20**, the version Lavalink is built with
 
 Follow [these steps](https://github.com/lavalink-devs/lavalink-plugin-template#how-to-use-this-template) to set up a new Lavalink plugin
 

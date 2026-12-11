@@ -51,7 +51,7 @@ final class SocketServer(
 
     // sessionID <-> Session
     override val sessions = ConcurrentHashMap<String, SocketContext>()
-    override val resumableSessions = mutableMapOf<String, SocketContext>()
+    override val resumableSessions = ConcurrentHashMap<String, SocketContext>()
     private val koe = Koe.koe(koeOptions)
     private val statsCollector = StatsCollector(this)
     private val charPool = ('a'..'z') + ('0'..'9')
@@ -66,7 +66,7 @@ final class SocketServer(
         fun sendPlayerUpdate(socketContext: SocketContext, player: LavalinkPlayer) {
             if (socketContext.sessionPaused) return
 
-            val connection = socketContext.getMediaConnection(player).gatewayConnection
+            val connection = socketContext.koe.getConnection(player.guildId)?.gatewayConnection
             socketContext.sendMessage(
                     Message.Serializer,
                     Message.PlayerUpdateEvent(
@@ -155,8 +155,9 @@ final class SocketServer(
                 removed.shutdown()
             }
 
-            resumableSessions[context.sessionId] = context
+            // pause before publishing, so a fast resume can't be overridden by a late pause()
             context.pause()
+            resumableSessions[context.sessionId] = context
             log.info(
                 "Connection closed from ${session.remoteAddress} with status $status -- " +
                         "Session can be resumed within the next ${context.resumeTimeout} seconds with id ${context.sessionId}",
@@ -173,8 +174,9 @@ final class SocketServer(
     }
 
     internal fun onSessionResumeTimeout(context: SocketContext) {
-        resumableSessions.remove(context.sessionId)
-        context.shutdown()
+        if (resumableSessions.remove(context.sessionId, context)) {
+            context.shutdown()
+        }
     }
 
     internal fun canResume(id: String) = resumableSessions[id]?.stopResumeTimeout() ?: false
