@@ -58,3 +58,7 @@ If you found a bug, please report it on the [issue tracker](https://github.com/l
 ## Need Help?
 
 Join the [Lavalink support Discord]({{ discord_help }}) or open a [GitHub discussion](https://github.com/lavalink-devs/Lavalink/discussions/new?category=q-a) for help or questions.
+
+## Support Lavalink
+
+Lavalink is developed and maintained by volunteers. If you'd like to support the project, you can do so on [Open Collective](https://opencollective.com/lavalink).

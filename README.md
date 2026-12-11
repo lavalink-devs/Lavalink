@@ -11,8 +11,7 @@ A [basic example bot](https://github.com/lavalink-devs/lavalink-client/tree/main
 
 [![Lavalink Guild](https://discordapp.com/api/guilds/1082302532421943407/embed.png?style=banner2)](https://discord.gg/ZW4s47Ppw4)
 
-> [!NOTE]
-> Lavalink v4 is now **out** of beta! See [the changelog](CHANGELOG.md) for more information.
+Lavalink is developed and maintained by volunteers. If you'd like to support the project, you can do so on [Open Collective](https://opencollective.com/lavalink).
 
 ## Getting started
 * Pick one of the [up-to-date clients](https://lavalink.dev/clients). Advanced users can create their own using the [API documentation](https://lavalink.dev/api/)
