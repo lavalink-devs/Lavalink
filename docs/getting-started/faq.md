@@ -26,7 +26,7 @@ See the [Clients](../clients.md) page for a list of clients that can connect to 
 
 ## How do I run Lavalink in the background?
 
-See the [Docker](../configuration/docker.md) or [Systemd](../configuration/systemd.md) configuration pages for instructions on how to run Lavalink in the background.
+See the [Docker](docker.md) or [Systemd](systemd.md) configuration pages for instructions on how to run Lavalink in the background.
 
 ## How do I update Lavalink?
 

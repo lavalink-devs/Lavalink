@@ -133,7 +133,7 @@ A collection of statistics sent every minute.
 | uptime         | int                                 | The uptime of the node in milliseconds                                                           |
 | memory         | [Memory](#memory) object            | The memory stats of the node                                                                     |
 | cpu            | [CPU](#cpu) object                  | The cpu stats of the node                                                                        |
-| frameStats     | ?[Frame Stats](#frame-stats) object | The frame stats of the node. `null` if the node has no players or when retrieved via `/v4/stats` |
+| frameStats     | ?[Frame Stats](#frame-stats) object | The frame stats of the node. `null` if the node has no players. Missing when retrieved via `/v4/stats` |
 
 ##### Memory
 

@@ -895,7 +895,6 @@ Parsed [Semantic Versioning 2.0.0](https://semver.org/)
 | minor      | int     | The minor version of this Lavalink server                                          |
 | patch      | int     | The patch version of this Lavalink server                                          |
 | preRelease | ?string | The pre-release version according to semver as a `.` separated list of identifiers |
-| build      | ?string | The build metadata according to semver as a `.` separated list of identifiers      |
 
 #### Git Object
 
@@ -918,12 +917,11 @@ Parsed [Semantic Versioning 2.0.0](https://semver.org/)
 ```json
 {
   "version": {
-    "semver": "3.7.0-rc.1+test",
+    "semver": "3.7.0-rc.1",
     "major": 3,
     "minor": 7,
     "patch": 0,
-    "preRelease": "rc.1",
-    "build": "test"
+    "preRelease": "rc.1"
   },
   "buildTime": 1664223916812,
   "git": {
