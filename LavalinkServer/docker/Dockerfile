@@ -12,6 +12,7 @@ USER lavalink
 
 RUN mkdir -p plugins
 
-COPY LavalinkServer/build/libs/Lavalink.jar Lavalink.jar
+ARG TARGETARCH
+COPY LavalinkServer/build/libs/Lavalink-linux-${TARGETARCH}.jar Lavalink.jar
 
 ENTRYPOINT ["java", "-jar", "Lavalink.jar"]

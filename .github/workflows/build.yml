@@ -31,7 +31,8 @@ on:
         required: false
 
 jobs:
-  build:
+  build-jars:
+    name: build jars
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -45,37 +46,228 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          # master rarely gets pushes, let dev keep the cache warm too
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/dev' }}
 
+      # Only builds the server (and the JVM part of protocol), so the docker images can start early.
+      # Tests run in the test job, protocol & plugin-api are published in the build-maven jobs below
       - name: Build Lavalink
-        run: ./gradlew build
+        run: ./gradlew :Lavalink-Server:bootJar :Lavalink-Server:platformJars --parallel
 
-      - name: Build Lavalink musl
-        run: ./gradlew build -PtargetPlatform=musl
-
-      - name: Publish to Maven
-        env:
-          ORG_GRADLE_PROJECT_MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
-          ORG_GRADLE_PROJECT_MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
-        run: ./gradlew publish
-
+      # One artifact per jar, uploaded as-is (named after the file)
       - name: Upload Lavalink.jar
         uses: actions/upload-artifact@v7
         with:
-          name: Lavalink.jar
           path: LavalinkServer/build/libs/Lavalink.jar
+          archive: false
+          if-no-files-found: error
 
-      - name: Upload Lavalink-musl.jar
+      - name: Upload Lavalink-linux-amd64.jar
         uses: actions/upload-artifact@v7
         with:
-          name: Lavalink-musl.jar
-          path: LavalinkServer/build/libs/Lavalink-musl.jar
+          path: LavalinkServer/build/libs/Lavalink-linux-amd64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-x86.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-x86.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-arm64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-arm64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-arm.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-arm.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-armhf.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-armhf.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-aarch32.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-aarch32.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-musl-amd64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-musl-amd64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-linux-musl-arm64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-musl-arm64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-windows-amd64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-windows-amd64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-windows-x86.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-windows-x86.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-windows-arm64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-windows-arm64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-macos.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-macos.jar
+          archive: false
+          if-no-files-found: error
+
+  # Runs every test that can run on Linux, next to the other jobs: nothing waits for it
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          # master rarely gets pushes, let dev keep the cache warm too
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/dev' }}
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts', 'settings.gradle.kts', 'protocol/build.gradle.kts') }}
+
+      # Apple, Windows & Linux arm64 test binaries can't run on a Linux x64 runner
+      - name: Test
+        run: ./gradlew :Lavalink-Server:check :plugin-api:check :protocol:jvmTest :protocol:jsTest :protocol:linuxX64Test --parallel
+
+  # Snapshots are uploaded one file at a time, so they are split across parallel jobs.
+  build-maven:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: JVM & JS
+            publications: maven,kotlinMultiplatform,jvm,js
+          - name: Linux & Windows
+            publications: linuxX64,linuxArm64,mingwX64
+          - name: iOS
+            publications: iosArm64,iosSimulatorArm64,iosX64
+          - name: macOS
+            publications: macosArm64,macosX64
+          - name: tvOS
+            publications: tvosArm64,tvosSimulatorArm64,tvosX64
+          - name: watchOS
+            publications: watchosArm64,watchosSimulatorArm64,watchosX64
+    name: build maven (${{ matrix.name }})
+    env:
+      ORG_GRADLE_PROJECT_MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+      ORG_GRADLE_PROJECT_MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          # master rarely gets pushes, let dev keep the cache warm too
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/dev' }}
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts', 'settings.gradle.kts', 'protocol/build.gradle.kts') }}
+
+      - name: Publish to Maven
+        run: ./gradlew publishSelected -PpublishOnly=${{ matrix.publications }} --parallel
+
+  # Releases go to the Central Portal as one deployment per Gradle run, so they are published in one job
+  build-maven-release:
+    name: build maven (release)
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    env:
+      ORG_GRADLE_PROJECT_MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+      ORG_GRADLE_PROJECT_MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts', 'settings.gradle.kts', 'protocol/build.gradle.kts') }}
+
+      - name: Publish to Maven
+        run: ./gradlew publish --parallel
 
   build-docker:
-    needs: build
+    name: build docker (${{ matrix.name }})
+    needs: build-jars
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -85,25 +277,23 @@ jobs:
             dockerfile: LavalinkServer/docker/Dockerfile
             suffix: ''
             platforms: linux/amd64,linux/arm/v7,linux/arm64/v8
-            artifact: Lavalink.jar
           - name: Alpine
             dockerfile: LavalinkServer/docker/alpine.Dockerfile
             suffix: '-alpine'
             platforms: linux/amd64,linux/arm64/v8
-            artifact: Lavalink-musl.jar
           - name: Distroless
             dockerfile: LavalinkServer/docker/distroless.Dockerfile
             suffix: '-distroless'
             platforms: linux/amd64,linux/arm64/v8
-            artifact: Lavalink.jar
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Download ${{ matrix.artifact }}
+      - name: Download Linux jars
         uses: actions/download-artifact@v8
         with:
-          name: ${{ matrix.artifact }}
+          pattern: Lavalink-linux-*.jar
+          merge-multiple: true
           path: LavalinkServer/build/libs/
 
       - name: Set up QEMU
@@ -151,6 +341,9 @@ jobs:
 
       - name: Docker Build ${{ matrix.name }} and Push
         uses: docker/build-push-action@v7
+        env:
+          # Keep the job summary, skip the .dockerbuild record artifact
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           file: ${{ matrix.dockerfile }}
           context: .

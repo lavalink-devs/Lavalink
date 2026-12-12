@@ -50,6 +50,21 @@ subprojects {
         options.compilerArgs.add("-Xlint:deprecation")
     }
 
+    // Publishes only the publications in -PpublishOnly=<name>,<name> to every repository,
+    // used by CI to split publishing across parallel jobs
+    plugins.withId("maven-publish") {
+        tasks.register("publishSelected") {
+            group = "publishing"
+            description = "Publishes the publications named in -PpublishOnly to all repositories."
+            val publishOnly = (findProperty("publishOnly") as String?)
+                ?.split(",")?.map { it.trim() }?.toSet().orEmpty()
+            dependsOn(tasks.withType<PublishToMavenRepository>().matching { it.publication.name in publishOnly })
+            doFirst {
+                require(publishOnly.isNotEmpty()) { "publishSelected needs -PpublishOnly=<publication>,<publication>" }
+            }
+        }
+    }
+
     afterEvaluate {
         plugins.withId(libs.plugins.maven.publish.base.get().pluginId) {
             configure<PublishingExtension> {
