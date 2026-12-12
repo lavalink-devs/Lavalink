@@ -68,11 +68,11 @@ Here is a list of known working hardware:
 | linux-musl       | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
 | windows          | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | Windows          | x86          | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Windows          | aarch64      | ✅    | ❌[^1]      | ✅       | ❌[^1]     | ❌[^1] |
+| Windows          | aarch64      | ✅    | ✅          | ✅       | ❌[^1]     | ❌     |
 | darwin           | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | darwin           | aarch64e     | ✅    | ✅          | ✅       | ✅         | ❌     |
 
-[^1]: Windows on ARM is not natively supported, but seems to work fine with x86-64 JVMs & emulation.
+[^1]: Timescale has no Windows on ARM natives yet, but seems to work fine with x86-64 JVMs & emulation.
 
 > [!NOTE]
 > The minium supported version for glibc in DAVE is 2.35 (Ubuntu 22.04).

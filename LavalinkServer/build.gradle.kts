@@ -136,22 +136,25 @@ tasks {
 
     // Lavalink-<platform>.jar with only the natives for that platform, built by `platformJars`.
     // Lavalink.jar keeps the natives for every platform.
-    // Each library keeps the first native folder of the list it ships:
+    // Platforms are named like the native folders of lavaplayer (the Dockerfiles map Docker's TARGETARCH to them).
+    // Libraries that don't ship a platform's folder keep the first fallback they do ship:
     // lavaplayer has armhf & aarch32 builds (picked by os.arch), the other libraries only arm.
-    // Arch names follow Docker's TARGETARCH (see LavalinkServer/docker/*Dockerfile)
+    // lavaplayer also ships macOS natives per arch, the other libraries only the universal darwin build.
     val targetPlatforms = mapOf(
-        "linux-amd64" to listOf("linux-x86-64"),
-        "linux-x86" to listOf("linux-x86"),
-        "linux-arm64" to listOf("linux-aarch64"),
-        "linux-arm" to listOf("linux-arm"),
-        "linux-armhf" to listOf("linux-armhf", "linux-arm"),
-        "linux-aarch32" to listOf("linux-aarch32", "linux-arm"),
-        "linux-musl-amd64" to listOf("linux-musl-x86-64"),
-        "linux-musl-arm64" to listOf("linux-musl-aarch64"),
-        "windows-amd64" to listOf("win-x86-64"),
-        "windows-x86" to listOf("win-x86"),
-        "windows-arm64" to listOf("win-aarch64"),
-        "macos" to listOf("darwin"), // universal x86-64 & aarch64
+        "linux-x86-64" to listOf(),
+        "linux-x86" to listOf(),
+        "linux-aarch64" to listOf(),
+        "linux-arm" to listOf(),
+        "linux-armhf" to listOf("linux-arm"),
+        "linux-aarch32" to listOf("linux-arm"),
+        "linux-musl-x86-64" to listOf(),
+        "linux-musl-aarch64" to listOf(),
+        "win-x86-64" to listOf(),
+        "win-x86" to listOf(),
+        "win-aarch64" to listOf(),
+        "darwin" to listOf(), // universal x86-64 & aarch64
+        "darwin-aarch64" to listOf("darwin"),
+        "darwin-x86-64" to listOf("darwin"),
     )
     fun pickPlatform(preferred: List<String>, available: Collection<String>) = preferred.firstOrNull { it in available }
 
@@ -166,9 +169,12 @@ tasks {
     // Jars that bundle natives for every platform next to their classes.
     // They are repacked into one jar with only the target platforms' natives.
     val repackedJars = listOf("lavaplayer-natives", "lavadsp", "native-loader")
-    fun isRepackedJar(name: String) = repackedJars.any { name.matches(Regex("${Regex.escape(it)}-\\d.*\\.jar")) }
+    // Versions are releases (2.2.7) or commit snapshots (<40 hex chars>-SNAPSHOT)
+    fun isRepackedJar(name: String) =
+        repackedJars.any { name.matches(Regex("${Regex.escape(it)}-(\\d|[0-9a-f]{40}-SNAPSHOT).*\\.jar")) }
 
-    val platformJars = targetPlatforms.map { (targetPlatform, nativePlatforms) ->
+    val platformJars = targetPlatforms.map { (targetPlatform, fallbacks) ->
+        val nativePlatforms = listOf(targetPlatform) + fallbacks
         val taskSuffix = targetPlatform.split("-").joinToString("") { it.replaceFirstChar(Char::uppercase) }
 
         val nativesJar = register<Jar>("nativesJar$taskSuffix") {
@@ -224,6 +230,23 @@ tasks {
         group = "build"
         description = "Assembles Lavalink-<platform>.jar for every platform."
         dependsOn(platformJars)
+    }
+
+    // Lavalink.jar keeps the natives for every platform, but of lavaplayer's macOS natives only the universal
+    // darwin build: darwin-aarch64 & darwin-x86-64 are only needed for the smaller Lavalink-darwin-<arch>.jar
+    val lavaplayerNatives = configurations.runtimeClasspath.map { it.filter { f -> f.name.startsWith("lavaplayer-natives-") } }
+    val universalLavaplayerNatives = register<Jar>("universalLavaplayerNatives") {
+        from(lavaplayerNatives.map { files -> files.map { zipTree(it) } }) {
+            exclude("natives/darwin-*/**", "META-INF/MANIFEST.MF")
+        }
+        // Same name as the original, so the platform jars drop it like the original
+        archiveFileName = lavaplayerNatives.map { it.singleFile.name }
+        destinationDirectory = layout.buildDirectory.dir("tmp/universalNatives")
+    }
+
+    bootJar.configure {
+        exclude { it.file in lavaplayerNatives.get() }
+        classpath(universalLavaplayerNatives)
     }
 
     withType<BootRun> {
