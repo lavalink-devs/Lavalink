@@ -214,6 +214,9 @@ tasks {
 
             // Add custom jar
             classpath(nativesJar)
+
+            // Bouncy Castle (~8 MB) is only needed for PEM RSA keys in `encrypt.key`
+            exclude { it.name.startsWith("bcprov-") }
         }
     }
 
