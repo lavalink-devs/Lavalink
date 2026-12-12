@@ -26,20 +26,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Download Lavalink.jar
+      - name: Download jars
         uses: actions/download-artifact@v8
         with:
-          name: Lavalink.jar
-
-      - name: Download Lavalink-musl.jar
-        uses: actions/download-artifact@v8
-        with:
-          name: Lavalink-musl.jar
+          merge-multiple: true
 
       - name: Upload Artifacts to GitHub Release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: Lavalink.jar,Lavalink-musl.jar
+          artifacts: Lavalink*.jar
           allowUpdates: true
           omitBodyDuringUpdate: true
           omitDraftDuringUpdate: true

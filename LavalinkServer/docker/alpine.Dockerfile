@@ -14,6 +14,7 @@ USER lavalink
 
 RUN mkdir -p plugins
 
-COPY LavalinkServer/build/libs/Lavalink-musl.jar Lavalink.jar
+ARG TARGETARCH
+COPY LavalinkServer/build/libs/Lavalink-linux-musl-${TARGETARCH}.jar Lavalink.jar
 
 ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "--enable-native-access=ALL-UNNAMED", "-jar", "Lavalink.jar"]

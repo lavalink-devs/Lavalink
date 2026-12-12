@@ -3,6 +3,7 @@ import com.vanniktech.maven.publish.KotlinJvm
 import org.apache.tools.ant.filters.ReplaceTokens
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import org.springframework.boot.gradle.tasks.run.BootRun
+import java.util.zip.ZipFile
 
 plugins {
     application
@@ -129,42 +130,97 @@ tasks {
         useJUnitPlatform()
     }
 
-    // Jars that bundle natives for every platform next to their classes.
-    // For the musl build they are repacked into one jar with only the musl natives.
-    val muslRepackedJars = listOf("lavaplayer-natives", "lavadsp", "native-loader")
-    fun isMuslRepackedJar(name: String) = muslRepackedJars.any { name.matches(Regex("${Regex.escape(it)}-\\d.*\\.jar")) }
-
-    val nativesJar = create<Jar>("muslNativesJar") {
-        configurations.runtimeClasspath.get().filter { isMuslRepackedJar(it.name) }.forEach { file ->
-            from(zipTree(file).matching {
-                exclude { it.path.startsWith("natives/") && !it.path.startsWith("natives/linux-musl-") }
-                exclude("META-INF/MANIFEST.MF")
-            })
-        }
-
-        archiveBaseName = "musl-natives"
-        archiveClassifier = "musl"
-        // Only bundled into Lavalink-musl.jar, keep it out of build/libs
-        destinationDirectory = layout.buildDirectory.dir("tmp/muslNatives")
+    val bootJar = named<BootJar>("bootJar") {
+        archiveFileName = "Lavalink.jar"
     }
 
+    // Lavalink-<platform>.jar with only the natives for that platform, built by `platformJars`.
+    // Lavalink.jar keeps the natives for every platform.
+    // Each library keeps the first native folder of the list it ships:
+    // lavaplayer has armhf & aarch32 builds (picked by os.arch), the other libraries only arm.
+    // Arch names follow Docker's TARGETARCH (see LavalinkServer/docker/*Dockerfile)
+    val targetPlatforms = mapOf(
+        "linux-amd64" to listOf("linux-x86-64"),
+        "linux-x86" to listOf("linux-x86"),
+        "linux-arm64" to listOf("linux-aarch64"),
+        "linux-arm" to listOf("linux-arm"),
+        "linux-armhf" to listOf("linux-armhf", "linux-arm"),
+        "linux-aarch32" to listOf("linux-aarch32", "linux-arm"),
+        "linux-musl-amd64" to listOf("linux-musl-x86-64"),
+        "linux-musl-arm64" to listOf("linux-musl-aarch64"),
+        "windows-amd64" to listOf("win-x86-64"),
+        "windows-x86" to listOf("win-x86"),
+        "windows-arm64" to listOf("win-aarch64"),
+        "macos" to listOf("darwin"), // universal x86-64 & aarch64
+    )
+    fun pickPlatform(preferred: List<String>, available: Collection<String>) = preferred.firstOrNull { it in available }
 
-    withType<BootJar> {
-        archiveFileName = "Lavalink.jar"
+    // Jars with one native platform each: udpqueue-native-<platform>-<version>.jar & natives-<platform>-<version>.jar (libdave)
+    val singlePlatformJar = Regex("^(udpqueue-native|natives)-(.+?)-\\d+\\.\\d+\\.\\d+.*\\.jar$")
+    // Platforms each of those libraries ships, e.g. udpqueue-native -> [linux-arm, linux-x86-64, ...]
+    val singlePlatformJarPlatforms by lazy {
+        configurations.runtimeClasspath.get().mapNotNull { singlePlatformJar.find(it.name) }
+            .groupBy({ it.groupValues[1] }, { it.groupValues[2] })
+    }
 
-        if (findProperty("targetPlatform") == "musl") {
-            archiveFileName = "Lavalink-musl.jar"
-            // Exclude non-musl natives (repacked jars are re-added via the custom jar below)
+    // Jars that bundle natives for every platform next to their classes.
+    // They are repacked into one jar with only the target platforms' natives.
+    val repackedJars = listOf("lavaplayer-natives", "lavadsp", "native-loader")
+    fun isRepackedJar(name: String) = repackedJars.any { name.matches(Regex("${Regex.escape(it)}-\\d.*\\.jar")) }
+
+    val platformJars = targetPlatforms.map { (targetPlatform, nativePlatforms) ->
+        val taskSuffix = targetPlatform.split("-").joinToString("") { it.replaceFirstChar(Char::uppercase) }
+
+        val nativesJar = register<Jar>("nativesJar$taskSuffix") {
+            val runtimeClasspath = configurations.runtimeClasspath.get()
+            from(provider {
+                runtimeClasspath.filter { isRepackedJar(it.name) }.map { file ->
+                    val available = ZipFile(file).use { zip ->
+                        zip.entries().asSequence()
+                            .mapNotNull { it.name.split("/").takeIf { p -> p[0] == "natives" && p.size > 2 }?.get(1) }
+                            .toSet()
+                    }
+                    val platform = pickPlatform(nativePlatforms, available)
+                    zipTree(file).matching {
+                        exclude { it.path.startsWith("natives/") && it.path.split("/")[1] != platform }
+                        exclude("META-INF/MANIFEST.MF")
+                    }
+                }
+            })
+
+            archiveBaseName = "lavalink-natives"
+            archiveClassifier = targetPlatform
+            // Only bundled into Lavalink-<targetPlatform>.jar, keep it out of build/libs
+            destinationDirectory = layout.buildDirectory.dir("tmp/platformNatives")
+        }
+
+        register<BootJar>("bootJar$taskSuffix") {
+            group = "build"
+            description = "Assembles Lavalink-$targetPlatform.jar with only the $targetPlatform natives."
+
+            mainClass = bootJar.flatMap { it.mainClass }
+            targetJavaVersion = bootJar.flatMap { it.targetJavaVersion }
+            classpath(bootJar.map { it.classpath })
+            resolvedArtifacts(configurations.runtimeClasspath.flatMap { it.incoming.artifacts.resolvedArtifacts })
+            archiveFileName = "Lavalink-$targetPlatform.jar"
+
+            // Exclude natives for other platforms (repacked jars are re-added via the custom jar below)
             exclude {
-                isMuslRepackedJar(it.name) ||
-                    (it.name.startsWith("udpqueue-native-") && !it.name.contains("-musl-")) ||
-                    (it.name.startsWith("natives-") && !it.name.contains("-musl-")) // libdave
+                isRepackedJar(it.name) ||
+                    singlePlatformJar.find(it.name)?.let { m ->
+                        m.groupValues[2] != pickPlatform(nativePlatforms, singlePlatformJarPlatforms.getValue(m.groupValues[1]))
+                    } == true
             }
 
             // Add custom jar
-            classpath(nativesJar.outputs)
-            dependsOn(nativesJar)
+            classpath(nativesJar)
         }
+    }
+
+    register("platformJars") {
+        group = "build"
+        description = "Assembles Lavalink-<platform>.jar for every platform."
+        dependsOn(platformJars)
     }
 
     withType<BootRun> {
