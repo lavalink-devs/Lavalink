@@ -149,6 +149,7 @@ tasks {
         "linux-aarch32" to listOf("linux-arm"),
         "linux-musl-x86-64" to listOf(),
         "linux-musl-aarch64" to listOf(),
+        "linux-bionic-aarch64" to listOf(), // Android, e.g. Termux
         "win-x86-64" to listOf(),
         "win-x86" to listOf(),
         "win-aarch64" to listOf(),
