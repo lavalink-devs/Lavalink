@@ -63,10 +63,10 @@ jobs:
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-linux-amd64.jar
+      - name: Upload Lavalink-linux-x86-64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-linux-amd64.jar
+          path: LavalinkServer/build/libs/Lavalink-linux-x86-64.jar
           archive: false
           if-no-files-found: error
 
@@ -77,10 +77,10 @@ jobs:
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-linux-arm64.jar
+      - name: Upload Lavalink-linux-aarch64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-linux-arm64.jar
+          path: LavalinkServer/build/libs/Lavalink-linux-aarch64.jar
           archive: false
           if-no-files-found: error
 
@@ -105,45 +105,59 @@ jobs:
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-linux-musl-amd64.jar
+      - name: Upload Lavalink-linux-musl-x86-64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-linux-musl-amd64.jar
+          path: LavalinkServer/build/libs/Lavalink-linux-musl-x86-64.jar
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-linux-musl-arm64.jar
+      - name: Upload Lavalink-linux-musl-aarch64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-linux-musl-arm64.jar
+          path: LavalinkServer/build/libs/Lavalink-linux-musl-aarch64.jar
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-windows-amd64.jar
+      - name: Upload Lavalink-win-x86-64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-windows-amd64.jar
+          path: LavalinkServer/build/libs/Lavalink-win-x86-64.jar
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-windows-x86.jar
+      - name: Upload Lavalink-win-x86.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-windows-x86.jar
+          path: LavalinkServer/build/libs/Lavalink-win-x86.jar
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-windows-arm64.jar
+      - name: Upload Lavalink-win-aarch64.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-windows-arm64.jar
+          path: LavalinkServer/build/libs/Lavalink-win-aarch64.jar
           archive: false
           if-no-files-found: error
 
-      - name: Upload Lavalink-macos.jar
+      - name: Upload Lavalink-darwin.jar
         uses: actions/upload-artifact@v7
         with:
-          path: LavalinkServer/build/libs/Lavalink-macos.jar
+          path: LavalinkServer/build/libs/Lavalink-darwin.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-darwin-aarch64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-darwin-aarch64.jar
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Lavalink-darwin-x86-64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-darwin-x86-64.jar
           archive: false
           if-no-files-found: error
 
@@ -295,6 +309,15 @@ jobs:
           pattern: Lavalink-linux-*.jar
           merge-multiple: true
           path: LavalinkServer/build/libs/
+
+      # The Dockerfiles pick the jar by TARGETARCH, which names x86-64 amd64 & aarch64 arm64
+      - name: Name jars like Docker's architectures
+        working-directory: LavalinkServer/build/libs
+        run: |
+          for jar in Lavalink-linux-*.jar; do
+            docker_jar=$(echo "$jar" | sed 's/x86-64/amd64/; s/aarch64/arm64/')
+            if [ "$docker_jar" != "$jar" ]; then cp "$jar" "$docker_jar"; fi
+          done
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
