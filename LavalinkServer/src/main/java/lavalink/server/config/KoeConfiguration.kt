@@ -20,6 +20,8 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
     private val log: Logger = LoggerFactory.getLogger(KoeConfiguration::class.java)
     private val supportedSystems = listOf(
         SystemType(DefaultArchitectureTypes.ARM, DefaultOperatingSystemTypes.LINUX),
+        SystemType(DefaultArchitectureTypes.ARM_HF, DefaultOperatingSystemTypes.LINUX),
+        SystemType(DefaultArchitectureTypes.ARMv8_32, DefaultOperatingSystemTypes.LINUX),
         SystemType(DefaultArchitectureTypes.X86_64, DefaultOperatingSystemTypes.LINUX),
         SystemType(DefaultArchitectureTypes.X86_32, DefaultOperatingSystemTypes.LINUX),
         SystemType(DefaultArchitectureTypes.ARMv8_64, DefaultOperatingSystemTypes.LINUX),
