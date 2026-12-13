@@ -61,8 +61,8 @@ Here is a list of known working hardware:
 | linux            | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | linux            | x86          | ✅    | ✅          | ✅       | ✅         | ✅     |
 | linux            | arm          | ✅    | ✅          | ✅       | ✅         | ❌     |
-| linux            | armhf        | ✅    | ✅          | ❌       | ❌         | ❌     |
-| linux            | aarch32      | ✅    | ✅          | ❌       | ❌         | ❌     |
+| linux            | armhf        | ✅    | ✅          | ✅       | ❌         | ❌     |
+| linux            | aarch32      | ✅    | ✅          | ✅       | ❌         | ❌     |
 | linux            | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
 | linux-musl       | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | linux-musl       | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
