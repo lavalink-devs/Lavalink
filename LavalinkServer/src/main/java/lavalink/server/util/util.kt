@@ -89,8 +89,9 @@ fun AudioPlaylist.toPluginInfo(pluginInfoModifiers: List<AudioPluginInfoModifier
 }
 
 fun LavalinkPlayer.toPlayer(context: SocketContext, pluginInfoModifiers: List<AudioPluginInfoModifier>): Player {
-    val connection = context.getMediaConnection(this).gatewayConnection
-    val voiceServerInfo = context.koe.getConnection(guildId)?.voiceServerInfo
+    val connection = context.koe.getConnection(guildId)
+    val gateway = connection?.gatewayConnection
+    val voiceServerInfo = connection?.voiceServerInfo
 
     return Player(
         guildId.toString(),
@@ -100,8 +101,8 @@ fun LavalinkPlayer.toPlayer(context: SocketContext, pluginInfoModifiers: List<Au
         PlayerState(
             System.currentTimeMillis(),
             track?.position ?: 0,
-            connection?.isOpen ?: false,
-            connection?.ping ?: -1
+            gateway?.isOpen ?: false,
+            gateway?.ping ?: -1
         ),
         VoiceState(
             voiceServerInfo?.token ?: "",
