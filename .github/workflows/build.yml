@@ -119,6 +119,13 @@ jobs:
           archive: false
           if-no-files-found: error
 
+      - name: Upload Lavalink-linux-bionic-aarch64.jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: LavalinkServer/build/libs/Lavalink-linux-bionic-aarch64.jar
+          archive: false
+          if-no-files-found: error
+
       - name: Upload Lavalink-win-x86-64.jar
         uses: actions/upload-artifact@v7
         with:

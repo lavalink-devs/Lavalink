@@ -66,6 +66,7 @@ Here is a list of known working hardware:
 | linux            | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
 | linux-musl       | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | linux-musl       | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
+| android[^2]      | aarch64      | ✅    | ✅          | ✅       | ❌         | ❌     |
 | windows          | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
 | Windows          | x86          | ✅    | ✅          | ✅       | ✅         | ✅     |
 | Windows          | aarch64      | ✅    | ✅          | ✅       | ❌[^1]     | ❌     |
@@ -73,6 +74,7 @@ Here is a list of known working hardware:
 | darwin           | aarch64e     | ✅    | ✅          | ✅       | ✅         | ❌     |
 
 [^1]: Timescale has no Windows on ARM natives yet, but seems to work fine with x86-64 JVMs & emulation.
+[^2]: For a JDK running on Android, e.g. in Termux.
 
 > [!NOTE]
 > The minium supported version for glibc in DAVE is 2.35 (Ubuntu 22.04).

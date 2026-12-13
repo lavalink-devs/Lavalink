@@ -36,7 +36,7 @@ fun VersionCatalogBuilder.spring() {
 }
 
 fun VersionCatalogBuilder.voice() {
-    version("lavaplayer", "dea5086cbbf9e9034c5e3dd0e27113ff583d75d6-SNAPSHOT")
+    version("lavaplayer", "fe20df14ee35effca728105f5962b1158210d84d-SNAPSHOT")
     version("koe", "3.2.0")
 
     library("lavaplayer", "dev.arbjerg", "lavaplayer").versionRef("lavaplayer")
