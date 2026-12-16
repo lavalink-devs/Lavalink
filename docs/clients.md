@@ -17,6 +17,7 @@ description: A list of Lavalink client libraries.
 | [hikari-ongaku](https://github.com/MPlatypus/hikari-ongaku)         | Python          | Hikari                                     | ✅            | `asyncio`-based                    |
 | [lavaplay.py](https://github.com/HazemMeqdad/lavaplay.py)           | Python          | **Any**                                    | ✅            | `asyncio`-based libraries 1.0.13a+ |
 | [Moonlink.js](https://github.com/1Lucas1apk/moonlink.js)            | Node.js         | **Any**                                    | ✅            |                                    |
+| [EchoLink](https://github.com/1Lucas1apk/moonlink.js)               | Node.js         | **Any**                                    | ✅            |                                    |
 | [Magmastream](https://gitryx.com/MagmaStream/magmastream)           | Node.js         | **Any**                                    | ✅            |                                    |
 | [Shoukaku](https://github.com/Deivu/Shoukaku)                       | Node.js         | **Any**                                    | ✅            |                                    |
 | [Lavalink-Client](https://github.com/tomato6966/Lavalink-Client)    | Node.js         | discord.js/DiscordDeno/Eris/**Any**        | ✅            | `async`                            |
